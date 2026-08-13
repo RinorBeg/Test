@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          Int       @id @default(autoincrement())
+  name        String
+  initials    String
+  department  String
+  role        String    @default("USER")
+  registrations Registration[]
+  mealsServed  MealService[]
+}
+
+model Meal {
+  id          Int       @id @default(autoincrement())
+  date        DateTime
+  title       String
+  description String?
+  registrations Registration[]
+  services     MealService[]
+}
+
+model Registration {
+  id      Int      @id @default(autoincrement())
+  userId  Int
+  mealId  Int
+  status  String   @default("REGISTERED")
+  user    User     @relation(fields: [userId], references: [id])
+  meal    Meal     @relation(fields: [mealId], references: [id])
+  @@unique([userId, mealId])
+}
+
+model MealService {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  mealId    Int
+  servedAt  DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+  meal      Meal     @relation(fields: [mealId], references: [id])
+  @@unique([userId, mealId])
+}
